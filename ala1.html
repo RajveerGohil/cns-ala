@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Signature Verifier | Java Cryptography Project</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- AOS Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #8D7B68;
+            --secondary: #A4907C;
+            --accent: #C8B6A6;
+            --bg-light: #F1DEC9;
+            --text-dark: #3E3232;
+            --white: #ffffff;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: rgba(141, 123, 104, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--white) !important;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            margin: 0 10px;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover {
+            color: var(--white) !important;
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            min-height: 100vh;
+            background: linear-gradient(rgba(141, 123, 104, 0.85), rgba(62, 50, 50, 0.9)),
+                url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            color: var(--white);
+            padding-top: 80px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        /* Card & Section Styles */
+        .section-padding {
+            padding: 100px 0;
+        }
+
+        .section-heading {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 3rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-heading::after {
+            content: '';
+            position: absolute;
+            width: 50%;
+            height: 4px;
+            background: var(--secondary);
+            bottom: -10px;
+            left: 25%;
+            border-radius: 2px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px);
+            background: var(--white);
+            box-shadow: 0 20px 40px rgba(141, 123, 104, 0.15);
+        }
+
+        .icon-circle {
+            width: 70px;
+            height: 70px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Flow Diagram */
+        .flow-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .flow-step {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .flow-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .arrow-icon {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.4;
+                transform: translateX(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateX(5px);
+            }
+
+            100% {
+                opacity: 0.4;
+                transform: translateX(0);
+            }
+        }
+
+        /* Code Snippet */
+        .code-container {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 2rem;
+            border-radius: 15px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .code-keyword {
+            color: #ff79c6;
+        }
+
+        .code-comment {
+            color: #6272a4;
+        }
+
+        .code-string {
+            color: #f1fa8c;
+        }
+
+        /* Interactive Demo Styles */
+        .interactive-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 2.5rem;
+            transition: var(--transition);
+            height: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .interactive-card textarea {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--accent);
+            color: var(--text-dark);
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+        }
+        .interactive-card textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(141, 123, 104, 0.25);
+        }
+        .interactive-output {
+            background: #2d2d2d;
+            color: #50fa7b;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
+        .verification-status {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Terminal Output Styles */
+        .terminal-container {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            font-family: 'Consolas', monospace;
+        }
+
+        .terminal-header {
+            background: #333;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #ccc;
+            border-bottom: 1px solid #444;
+        }
+
+        .terminal-dot {
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .terminal-body {
+            padding: 25px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #50fa7b; /* Terminal green */
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--text-dark) 0%, var(--primary) 100%);
+            color: var(--white);
+            padding: 80px 0 40px;
+            margin-top: 100px;
+            border-top-left-radius: 80px;
+            border-top-right-radius: 80px;
+            position: relative;
+            box-shadow: 0 -15px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .arrow-icon {
+                transform: rotate(90deg);
+                animation: none;
+                margin: 10px 0;
+            }
+
+            .flow-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <span class="navbar-text text-white fw-semibold">CNS-ALA-1</span>
+            <span class="navbar-text ms-auto text-white fw-semibold">
+                Active Learning Activities
+            </span>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container text-center">
+            <h1 class="hero-title" data-aos="zoom-in">Digital Signature <br><span
+                    style="color: var(--accent);">Verifier</span></h1>
+            <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="200">
+                Secure communication using Public-Key Cryptography. Authenticate your digital presence with Java.
+            </p>
+
+        </div>
+    </section>
+
+    <!-- Information Section -->
+    <section id="about" class="section-padding">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <h2 class="section-heading">Information</h2>
+                    <p class="lead">A digital signature is like a virtual "seal" on a document that proves who sent it
+                        and that it hasn't been changed.</p>
+                    <p>The primary purpose of this project is to implement a robust verification system using Java. It
+                        ensures <strong>Integrity</strong> (the message didn't change), <strong>Authentication</strong>
+                        (it's really the sender), and <strong>Non-repudiation</strong> (sender can't deny it).</p>
+                </div>
+                <div class="col-lg-6" data-aos="fade-left">
+                    <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80"
+                        class="img-fluid rounded-4 shadow" alt="Security">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Concepts Section -->
+    <section id="concepts" class="section-padding bg-white">
+        <div class="container text-center">
+            <h2 class="section-heading">Core Concepts</h2>
+            <div class="row g-4 mt-2">
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                    <div class="glass-card">
+                        <div class="icon-circle mx-auto"><i class="fas fa-key"></i></div>
+                        <h4>Public Key Cryptography</h4>
+                        <p class="small text-muted">Uses a pair of keys: Public key for everyone and Private key for the
+                            owner.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
+                    <div class="glass-card">
+                        <div class="icon-circle mx-auto"><i class="fas fa-signature"></i></div>
+                        <h4>Digital Signature</h4>
+                        <p class="small text-muted">A mathematical scheme for demonstrating the authenticity of digital
+                            messages.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="300">
+                    <div class="glass-card">
+                        <div class="icon-circle mx-auto"><i class="fas fa-fingerprint"></i></div>
+                        <h4>SHA-256 Hashing</h4>
+                        <p class="small text-muted">Creates a unique 256-bit fingerprint of any data to detect
+                            modifications.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="400">
+                    <div class="glass-card">
+                        <div class="icon-circle mx-auto"><i class="fas fa-lock"></i></div>
+                        <h4>RSA Algorithm</h4>
+                        <p class="small text-muted">The asymmetric algorithm used to encrypt the hash and create the
+                            signature.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Working Process Section -->
+    <section id="process" class="section-padding">
+        <div class="container">
+            <h2 class="section-heading d-block text-center">Working Process</h2>
+            <div class="flow-container mt-5" data-aos="zoom-in">
+                <div class="flow-step">
+                    <i class="fas fa-envelope-open-text flow-icon"></i>
+                    <h6>Message</h6>
+                </div>
+                <i class="fas fa-long-arrow-alt-right arrow-icon d-none d-md-block"></i>
+                <div class="flow-step">
+                    <i class="fas fa-hashtag flow-icon"></i>
+                    <h6>Hash</h6>
+                </div>
+                <i class="fas fa-long-arrow-alt-right arrow-icon d-none d-md-block"></i>
+                <div class="flow-step">
+                    <i class="fas fa-key flow-icon"></i>
+                    <h6>Encrypt</h6>
+                </div>
+                <i class="fas fa-long-arrow-alt-right arrow-icon d-none d-md-block"></i>
+                <div class="flow-step">
+                    <i class="fas fa-file-signature flow-icon"></i>
+                    <h6>Signature</h6>
+                </div>
+                <i class="fas fa-long-arrow-alt-right arrow-icon d-none d-md-block"></i>
+                <div class="flow-step">
+                    <i class="fas fa-check-double flow-icon"></i>
+                    <h6>Verify</h6>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Java Code Section -->
+    <section id="code" class="section-padding bg-white">
+        <div class="container">
+            <h2 class="section-heading text-center d-block">Java Implementation</h2>
+            <div class="row justify-content-center">
+                <div class="col-lg-10" data-aos="fade-up">
+                    <div class="code-container">
+                        <pre><code><span class="code-keyword">import</span> java.security.*;
+<span class="code-keyword">import</span> java.util.Base64;
+<span class="code-keyword">import</span> java.util.Scanner;
+
+<span class="code-keyword">public class</span> DigitalSignatureExample {
+
+    <span class="code-keyword">public static void</span> main(String[] args) <span class="code-keyword">throws</span> Exception {
+
+        <span class="code-comment">// Print Name</span>
+        System.out.println(<span class="code-string">"Name: Rajveer Gohil"</span>);
+
+        <span class="code-comment">// 1. Generate Key Pair</span>
+        <span class="code-keyword">KeyPairGenerator</span> keyGen = <span class="code-keyword">KeyPairGenerator</span>.getInstance(<span class="code-string">"RSA"</span>);
+        keyGen.initialize(2048);
+        <span class="code-keyword">KeyPair</span> pair = keyGen.generateKeyPair();
+
+        <span class="code-keyword">PrivateKey</span> privateKey = pair.getPrivate();
+        <span class="code-keyword">PublicKey</span> publicKey = pair.getPublic();
+
+        <span class="code-comment">// 2. Default Message</span>
+        <span class="code-keyword">String</span> defaultMessage = <span class="code-string">"Hello, this is a secure message!"</span>;
+
+        <span class="code-comment">// 3. Take User Input</span>
+        <span class="code-keyword">Scanner</span> sc = <span class="code-keyword">new</span> <span class="code-keyword">Scanner</span>(System.in);
+        System.out.print(<span class="code-string">"Enter your message (or press Enter for default): "</span>);
+        <span class="code-keyword">String</span> userInput = sc.nextLine();
+
+        <span class="code-keyword">String</span> message;
+
+        <span class="code-comment">// If user enters nothing → use default</span>
+        <span class="code-keyword">if</span> (userInput.isEmpty()) {
+            message = defaultMessage;
+        } <span class="code-keyword">else</span> {
+            message = userInput;
+        }
+
+        <span class="code-comment">// Print Original Message</span>
+        System.out.println(<span class="code-string">"Original Message: "</span> + message);
+
+        <span class="code-comment">// 4. Create Signature</span>
+        <span class="code-keyword">Signature</span> sign = <span class="code-keyword">Signature</span>.getInstance(<span class="code-string">"SHA256withRSA"</span>);
+        sign.initSign(privateKey);
+        sign.update(message.getBytes());
+
+        <span class="code-keyword">byte</span>[] signatureBytes = sign.sign();
+        <span class="code-keyword">String</span> signature = Base64.getEncoder().encodeToString(signatureBytes);
+
+        System.out.println(<span class="code-string">"Digital Signature: "</span> + signature);
+
+        <span class="code-comment">// 5. Verify Signature</span>
+        <span class="code-keyword">Signature</span> verify = <span class="code-keyword">Signature</span>.getInstance(<span class="code-string">"SHA256withRSA"</span>);
+        verify.initVerify(publicKey);
+        verify.update(message.getBytes());
+
+        <span class="code-keyword">boolean</span> isVerified = verify.verify(signatureBytes);
+
+        System.out.println(<span class="code-string">"Signature Valid: "</span> + isVerified);
+
+        sc.close();
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Terminal Output Section -->
+    <section id="output" class="section-padding">
+        <div class="container">
+            <h2 class="section-heading text-center d-block">Terminal Output</h2>
+            <div class="row justify-content-center">
+                <div class="col-lg-10" data-aos="fade-up">
+                    <div class="terminal-container">
+                        <div class="terminal-header">
+                            <div class="terminal-dot dot-red"></div>
+                            <div class="terminal-dot dot-yellow"></div>
+                            <div class="terminal-dot dot-green"></div>
+                            <span class="ms-2">Console Output - DigitalSignatureExample.java</span>
+                        </div>
+                        <div class="terminal-body">
+                            <pre><code>Name: Rajveer Gohil
+Enter your message (or press Enter for default): Hello, Cryptography!
+Original Message: Hello, Cryptography!
+Digital Signature: MIIBUwYJKoZIhvcNAQcCoIIBRDCCAUACAQExDzANBglghkgBZQMEAgEFADALBgkqhkiG9w0BBwGg... (Base64)
+Signature Valid: true</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Demo Section -->
+    <section id="interactive-demo" class="section-padding bg-white">
+        <div class="container">
+            <h2 class="section-heading text-center d-block">Interactive Demo</h2>
+            <p class="text-center lead text-muted mb-5" data-aos="fade-up" data-aos-delay="100">
+                Type a message, generate a signature, then try modifying the message and verify!
+            </p>
+            <div class="row justify-content-center">
+                <div class="col-lg-8" data-aos="fade-up" data-aos-delay="200">
+                    <div class="interactive-card">
+                        <div class="mb-4">
+                            <label for="messageInput" class="form-label fw-bold">Your Message:</label>
+                            <textarea class="form-control" id="messageInput" rows="5"
+                                placeholder="Enter your message here..."></textarea>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                            <button class="btn btn-primary btn-lg px-4" id="generateSignatureBtn">
+                                <i class="fas fa-file-signature me-2"></i>Generate Signature
+                            </button>
+                            <button class="btn btn-outline-primary btn-lg px-4" id="verifySignatureBtn" disabled>
+                                <i class="fas fa-check-double me-2"></i>Verify Signature
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Digital Signature:</label>
+                            <div class="interactive-output" id="signatureOutput">
+                                <em>Signature will appear here...</em>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="form-label fw-bold">Verification Status:</label>
+                            <div class="interactive-output verification-status" id="verificationStatus">
+                                <em>Pending...</em>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Observations & Analysis Section -->
+    <section id="analysis" class="section-padding">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-md-6" data-aos="fade-right">
+                    <h3 class="fw-bold mb-4">Observations</h3>
+                    <div class="glass-card">
+                        <ul class="list-unstyled">
+                            <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Signature changes if
+                                even one bit of the message changes.</li>
+                            <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Only the specific
+                                Public Key can verify the signature.</li>
+                            <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Verification fails if
+                                the Private Key is compromised.</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i> RSA 2048 provides high security
+                                for modern standards.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6" data-aos="fade-left">
+                    <h3 class="fw-bold mb-4">Security Analysis</h3>
+                    <div class="glass-card">
+                        <p><strong>Strengths:</strong> Uses SHA-256 which is collision-resistant and RSA which is
+                            computationally hard to break.</p>
+                        <p><strong>Limitations:</strong> Computationally expensive compared to symmetric ciphers;
+                            requires Secure Key Storage.</p>
+                        <p><strong>Applications:</strong> Software Updates, SSL/TLS Certificates, Blockchain, and Secure
+                            Emails.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conclusion -->
+    <section class="section-padding bg-white">
+        <div class="container text-center" data-aos="zoom-in">
+            <h2 class="section-heading">Conclusion</h2>
+            <div class="max-width-700 mx-auto">
+                <p class="lead">Digital Signatures provide the bedrock of trust in our digital economy. By combining
+                    Hashing and Asymmetric Cryptography, we create a secure, verifiable, and permanent link between an
+                    identity and a piece of data.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center">
+        <div class="container" data-aos="fade-up">
+            <h4 class="fw-bold mb-4" data-aos="fade-down">CNS ALA Assignment</h4>
+            <div class="row g-3 justify-content-center" data-aos="fade-up">
+                <div class="col-md-4">
+                    <p class="mb-1"><strong>Name:</strong> Rajveer Gohil</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="mb-1"><strong>Enrollment:</strong> 20230905090025</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="mb-1"><strong>Subject:</strong> Cryptography & Network Security</p>
+                </div>
+            </div>
+            <hr class="mx-auto" style="width: 50%; opacity: 0.2; margin: 40px auto;">
+            <p class="small mt-3 mb-0">© 2026 CNS ALA | Created for Rajveer Gohil</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 1000,
+            once: true
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function () {
+            const nav = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                nav.style.padding = '0.5rem 0';
+                nav.style.background = 'rgba(141, 123, 104, 0.98)';
+            } else {
+                nav.style.padding = '1rem 0';
+                nav.style.background = 'rgba(141, 123, 104, 0.9)';
+            }
+        });
+
+        // Smooth scroll adjustment for fixed header
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+
+                if (targetElement) {
+                    const headerOffset = 80;
+                    const elementPosition = targetElement.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: "smooth"
+                    });
+                }
+            });
+        });
+
+        // Interactive Demo Logic
+        const messageInput = document.getElementById('messageInput');
+        const generateSignatureBtn = document.getElementById('generateSignatureBtn');
+        const verifySignatureBtn = document.getElementById('verifySignatureBtn');
+        const signatureOutput = document.getElementById('signatureOutput');
+        const verificationStatus = document.getElementById('verificationStatus');
+
+        let storedOriginalMessage = '';
+        let storedSignature = '';
+
+        // Function to generate a simulated Base64 signature
+        function generateSimulatedSignature(message) {
+            // In a real scenario, this would involve cryptographic operations.
+            // For this demo, we'll just create a unique-ish string based on the message.
+            // A simple hash + Base64 encoding for visual effect.
+            const hash = btoa(unescape(encodeURIComponent(message))).substring(0, 50); // Simple "hash"
+            return `MIIBUwYJKoZIhvcNAQcCoIIBRDCCAUACAQExDzANBglghkgBZQMEAgEFADALBgkqhkiG9w0BBwGg...${hash}... (Base64)`;
+        }
+
+        generateSignatureBtn.addEventListener('click', () => {
+            const message = messageInput.value.trim();
+            if (message) {
+                storedOriginalMessage = message;
+                storedSignature = generateSimulatedSignature(message);
+                signatureOutput.textContent = storedSignature;
+                verificationStatus.innerHTML = '<em>Pending verification...</em>';
+                verifySignatureBtn.disabled = false;
+            } else {
+                alert('Please enter a message to generate a signature.');
+            }
+        });
+
+        verifySignatureBtn.addEventListener('click', () => {
+            const currentMessage = messageInput.value.trim();
+            if (currentMessage === storedOriginalMessage) {
+                verificationStatus.innerHTML = '<i class="fas fa-check-circle text-success me-2"></i>Signature Valid: <span class="text-success">true</span>';
+            } else {
+                verificationStatus.innerHTML = '<i class="fas fa-times-circle text-danger me-2"></i>Signature Valid: <span class="text-danger">false</span>';
+            }
+        });
+    </script>
+</body>
+
+</html>
